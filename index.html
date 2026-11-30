@@ -1,0 +1,527 @@
+<title>맛줄</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one phone-width column, sticky header, fixed bottom tab bar; four views switched by hash. */
+:root {
+  --bg: #F4F6F1;
+  --surface: #FFFFFF;
+  --ink: #17201A;
+  --muted: #5B685E;
+  --line: #DCE2D7;
+  --accent: #1F6B45;
+  --accent-ink: #FFFFFF;
+  --soft: #E6EFE4;
+  --gold: #D9A62E;
+  --gold-ink: #2A1E00;
+  --map-ground: #E9EDE3;
+  --map-road: #FFFFFF;
+  --map-water: #C9DCE3;
+  --shadow: 0 1px 2px rgba(23,32,26,.06), 0 6px 18px rgba(23,32,26,.06);
+  --f-display: "Black Han Sans", "IBM Plex Sans KR", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101511; --surface: #19201B; --ink: #E8EEE6; --muted: #98A69A; --line: #2A342C;
+    --accent: #5DBB86; --accent-ink: #0B1A11; --soft: #1D2A21; --gold: #E6BC50; --gold-ink: #241A00;
+    --map-ground: #1A221C; --map-road: #2C372F; --map-water: #1E3138;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101511; --surface: #19201B; --ink: #E8EEE6; --muted: #98A69A; --line: #2A342C;
+  --accent: #5DBB86; --accent-ink: #0B1A11; --soft: #1D2A21; --gold: #E6BC50; --gold-ink: #241A00;
+  --map-ground: #1A221C; --map-road: #2C372F; --map-water: #1E3138;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { background: var(--bg); }
+body { color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--line);
+}
+.logo { font-family: var(--f-display); font-size: 26px; letter-spacing: .02em; line-height: 1; display: flex; align-items: baseline; gap: 6px; }
+.logo small { font-family: var(--f-body); font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+.loc { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 6px 10px; border-radius: 999px; background: var(--soft); color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+main { display: grid; gap: 28px; padding-block: 18px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section { display: grid; gap: 12px; min-width: 0; }
+h2 { font-family: var(--f-display); font-weight: 400; font-size: 22px; line-height: 1.25; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; margin: 0; font-weight: 700; }
+p { margin: 0; }
+.sub { color: var(--muted); font-size: 13px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--accent); }
+.head-row { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* map */
+.map { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--map-ground); }
+.map svg { display: block; width: 100%; height: auto; }
+.map text { font-family: var(--f-mono); }
+
+/* rows */
+.list { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; width: 100%; }
+.row:first-child { border-top: 0; }
+.row:hover { background: var(--soft); }
+.row-main { min-width: 0; }
+.row-main h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-meta { font-size: 13px; color: var(--muted); }
+.row-side { text-align: right; font-size: 12px; color: var(--muted); }
+.row-side b { display: block; color: var(--ink); font-size: 14px; }
+.rank { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-family: var(--f-display); font-size: 18px; background: var(--soft); color: var(--accent); }
+.rank.r1 { background: var(--gold); color: var(--gold-ink); }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 6px; background: var(--soft); color: var(--accent); margin-left: 6px; vertical-align: 2px; }
+
+.situ { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+.situ-line { font-family: var(--f-display); font-size: 20px; line-height: 1.3; text-wrap: balance; }
+.situ-line em { font-style: normal; color: var(--accent); }
+
+.note { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; }
+.banner { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+.btn { border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 700; background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+.btn.link { background: none; color: var(--accent); padding: 4px 0; }
+
+/* compare */
+.search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.vs-q { font-family: var(--f-display); font-size: 24px; text-align: center; line-height: 1.3; text-wrap: balance; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: relative; }
+.vs-card { border: 2px solid var(--line); background: var(--surface); border-radius: 18px; padding: 14px; display: grid; gap: 10px; text-align: left; box-shadow: var(--shadow); transition: transform .12s, border-color .12s; min-width: 0; }
+.vs-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.vs-card.target { border-color: var(--accent); }
+.dish { aspect-ratio: 1 / 1; max-width: 100%; border-radius: 12px; display: grid; place-items: center; font-family: var(--f-display); font-size: 56px; background: var(--soft); color: var(--accent); }
+.vs-card.target .dish { background: var(--accent); color: var(--accent-ink); }
+.vs-card h3 { font-size: 15px; overflow-wrap: anywhere; }
+.vs-badge { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-family: var(--f-display); font-size: 16px; pointer-events: none; }
+.progress { display: flex; gap: 6px; justify-content: center; }
+.progress i { width: 28px; height: 6px; border-radius: 3px; background: var(--line); }
+.progress i.on { background: var(--accent); }
+.done-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px 18px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.done-rank { font-family: var(--f-display); font-size: 64px; line-height: 1; color: var(--accent); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* people */
+.people { display: grid; gap: 10px; }
+.person { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-display); font-size: 18px; background: var(--soft); color: var(--accent); }
+.match { text-align: right; }
+.match b { font-family: var(--f-display); font-weight: 400; font-size: 22px; color: var(--accent); display: block; line-height: 1; }
+.match span { font-size: 11px; color: var(--muted); }
+.meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; grid-column: 1 / -1; }
+.meter i { display: block; height: 100%; background: var(--accent); }
+
+/* sheet */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--surface); width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; display: grid; gap: 14px;
+  padding-top: 20px; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.sheet-head { display: flex; gap: 14px; align-items: center; }
+.sheet-head .dish { width: 64px; font-size: 30px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--soft); border-radius: 12px; padding: 10px; }
+.stat span { font-size: 11px; color: var(--muted); display: block; }
+.stat b { font-size: 16px; }
+
+/* tab bar */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.tabs-in { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tabs a { display: grid; justify-items: center; gap: 2px; padding: 10px 0 12px; font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.tabs a svg { width: 22px; height: 22px; }
+.tabs a[aria-current="page"] { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="logo">맛줄 <small>별점 말고 순위로</small></div>
+    <span class="loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>성수동 · 예시</span>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" aria-label="메뉴">
+  <div class="tabs-in">
+    <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+    <a href="#compare" data-tab="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/></svg>비교하기</a>
+    <a href="#mine" data-tab="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>내 순위</a>
+    <a href="#taste" data-tab="taste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>취향</a>
+  </div>
+</nav>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<script>
+// ───────── 예시 데이터 (가상의 식당·사용자) ─────────
+// x, y는 지도 위 좌표(m). 나는 (700, 450)에 있다고 가정.
+const R = [
+  { id: 1,  name: "성수 손칼국수",   cat: "칼국수",  g: "칼", x: 620,  y: 380, tags: ["rain","cold","lunch"] },
+  { id: 2,  name: "뚝섬 돼지국밥",   cat: "국밥",    g: "국", x: 840,  y: 520, tags: ["cold","lunch","late"] },
+  { id: 3,  name: "연무장 화덕피자", cat: "피자",    g: "피", x: 520,  y: 300, tags: ["sunny","dinner"] },
+  { id: 4,  name: "숲길 브런치",     cat: "브런치",  g: "브", x: 980,  y: 700, tags: ["sunny","morning","cafe"] },
+  { id: 5,  name: "공장골목 함흥냉면", cat: "냉면",  g: "냉", x: 700,  y: 250, tags: ["hot","lunch"] },
+  { id: 6,  name: "우동 연구소",     cat: "우동",    g: "우", x: 430,  y: 520, tags: ["rain","lunch"] },
+  { id: 7,  name: "할매 빈대떡",     cat: "전·막걸리", g: "전", x: 900, y: 330, tags: ["rain","late","dinner"] },
+  { id: 8,  name: "옥상 바베큐",     cat: "고기",    g: "고", x: 300,  y: 250, tags: ["sunny","dinner"] },
+  { id: 9,  name: "아침 순두부",     cat: "찌개",    g: "두", x: 760,  y: 600, tags: ["cold","morning","lunch"] },
+  { id: 10, name: "아틀리에 파스타", cat: "파스타",  g: "파", x: 560,  y: 560, tags: ["sunny","dinner"] },
+  { id: 11, name: "골목 짬뽕반점",   cat: "짬뽕",    g: "짬", x: 820,  y: 380, tags: ["rain","cold","lunch"] },
+  { id: 12, name: "새벽 라멘",       cat: "라멘",    g: "라", x: 1100, y: 400, tags: ["cold","late"] },
+  { id: 13, name: "콩국수 명가",     cat: "콩국수",  g: "콩", x: 450,  y: 700, tags: ["hot","lunch"] },
+  { id: 14, name: "바다 횟집",       cat: "회",      g: "회", x: 1200, y: 650, tags: ["hot","dinner"] },
+  { id: 15, name: "베이글 공방",     cat: "베이글",  g: "베", x: 640,  y: 520, tags: ["morning","cafe"] },
+  { id: 16, name: "곱창 골목집",     cat: "곱창",    g: "곱", x: 1000, y: 200, tags: ["late","dinner","cold"] },
+  { id: 17, name: "포 쌀국수",       cat: "쌀국수",  g: "포", x: 250,  y: 600, tags: ["rain","lunch"] },
+  { id: 18, name: "빙수 다방",       cat: "디저트",  g: "빙", x: 1150, y: 780, tags: ["hot","cafe"] },
+];
+const byId = Object.fromEntries(R.map(r => [r.id, r]));
+const ME = { x: 700, y: 450 };
+
+const SIM = [
+  { name: "면요리탐험가", bio: "칼국수·라멘·쌀국수는 다 가봄", list: [12, 1, 6, 17, 11, 5, 13, 10] },
+  { name: "국물러버",     bio: "뜨끈한 국물이면 줄 서도 OK",  list: [2, 1, 9, 11, 12, 7, 17] },
+  { name: "성수직장인",   bio: "점심 한 시간의 승부사",        list: [5, 1, 11, 9, 13, 6, 15, 2] },
+  { name: "야식장인",     bio: "밤 10시 이후가 본게임",        list: [16, 7, 12, 2, 14, 8] },
+  { name: "브런치메이트", bio: "주말 오전엔 숲길 산책 후 브런치", list: [4, 15, 3, 10, 18, 8] },
+  { name: "달달구리",     bio: "디저트 배는 따로 있어요",      list: [18, 15, 4, 3, 13, 10] },
+];
+
+const WEATHER = {
+  sunny: { label: "맑음",  line: "날씨 좋은 날엔 <em>테라스 자리</em>가 있는 곳 어때요?" },
+  rain:  { label: "비",    line: "비 오는 날, <em>뜨끈한 국물과 전</em>이 생각나요" },
+  cold:  { label: "쌀쌀",  line: "쌀쌀한 날엔 <em>속 데우는 한 그릇</em>" },
+  hot:   { label: "더움",  line: "더운 날엔 <em>시원한 면과 디저트</em>" },
+};
+const SLOT_LABEL = { morning: "아침", lunch: "점심", cafe: "오후", dinner: "저녁", late: "심야" };
+
+// ───────── 상태 ─────────
+const KEY = "matjul.v1";
+const SAMPLE_LIST = [1, 11, 3, 15];
+function defaultWeather() {
+  const m = new Date().getMonth() + 1;
+  if (m >= 6 && m <= 8) return "hot";
+  if (m >= 11 || m <= 2) return "cold";
+  return "sunny";
+}
+let S = { list: SAMPLE_LIST.slice(), sample: SAMPLE_LIST.slice(), weather: defaultWeather(), radius: 500 };
+try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && Array.isArray(saved.list)) S = { ...S, ...saved }; } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+// 비교 진행 상태 (저장하지 않음)
+let C = null;       // { id, lo, hi, steps, max }
+let lastDone = null; // { id, rank }
+
+// ───────── 계산 ─────────
+function dist(r) { return Math.round(Math.hypot(r.x - ME.x, r.y - ME.y)); }
+function fmtDist(m) { return m < 1000 ? m + "m" : (m / 1000).toFixed(1) + "km"; }
+function walk(m) { return Math.max(1, Math.round(m / 70)) + "분"; }
+
+// 모든 순위 리스트에서 "위에 있는 곳이 이겼다"는 1:1 비교를 뽑아 승률을 낸다.
+function globalStats() {
+  const w = {}, n = {};
+  R.forEach(r => { w[r.id] = 0; n[r.id] = 0; });
+  const lists = SIM.map(u => u.list).concat([S.list]);
+  lists.forEach(L => {
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      w[L[i]]++; n[L[i]]++; n[L[j]]++;
+    }
+  });
+  const score = id => (w[id] + 2) / (n[id] + 4); // 비교가 적은 곳은 50% 쪽으로 당김
+  const order = R.map(r => r.id).sort((a, b) => score(b) - score(a));
+  const rank = {}; order.forEach((id, i) => rank[id] = i + 1);
+  return { w, n, score, rank, order };
+}
+
+function timeSlot() {
+  const h = new Date().getHours();
+  if (h >= 6 && h < 11) return "morning";
+  if (h >= 11 && h < 15) return "lunch";
+  if (h >= 15 && h < 17) return "cafe";
+  if (h >= 17 && h < 22) return "dinner";
+  return "late";
+}
+
+// 두 순위 리스트에서 공통으로 가본 곳끼리의 순서가 얼마나 같은지
+function similarity(a, b) {
+  const common = a.filter(id => b.includes(id));
+  if (common.length < 2) return { common: common.length, match: null };
+  let agree = 0, total = 0;
+  for (let i = 0; i < common.length; i++) for (let j = i + 1; j < common.length; j++) {
+    const x = common[i], y = common[j];
+    total++;
+    if ((a.indexOf(x) < a.indexOf(y)) === (b.indexOf(x) < b.indexOf(y))) agree++;
+  }
+  return { common: common.length, match: agree / total };
+}
+
+// ───────── 공통 조각 ─────────
+const $ = s => document.querySelector(s);
+function rankBadge(n) { return `<span class="rank ${n === 1 ? "r1" : ""}">${n}</span>`; }
+function row(r, left, right, extra = "") {
+  return `<button class="row" data-open="${r.id}">${left}
+    <span class="row-main"><h3>${r.name}${extra}</h3><span class="row-meta">${r.cat} · ${fmtDist(dist(r))}</span></span>
+    <span class="row-side">${right}</span></button>`;
+}
+
+function mapSVG(G, highlight) {
+  const roads = [
+    "M0 450 H1400", "M700 0 V900", "M0 160 L1400 260", "M260 0 L380 900", "M1040 0 L960 900", "M0 700 L1400 620",
+  ];
+  const ring = S.radius;
+  const pins = R.map(r => {
+    const top = highlight.includes(r.id);
+    const gr = G.rank[r.id];
+    return `<g data-open="${r.id}" style="cursor:pointer">
+      <circle cx="${r.x}" cy="${r.y}" r="${top ? 30 : 16}" fill="${top ? "var(--accent)" : "var(--surface)"}" stroke="${top ? "var(--surface)" : "var(--muted)"}" stroke-width="4"/>
+      ${top ? `<text x="${r.x}" y="${r.y + 10}" text-anchor="middle" font-size="28" fill="var(--accent-ink)">${highlight.indexOf(r.id) + 1}</text>` : ""}
+      <title>${r.name} · 종합 ${gr}위</title></g>`;
+  }).join("");
+  return `<svg viewBox="0 0 1400 900" role="img" aria-label="내 주변 식당 지도 (예시)">
+    <rect width="1400" height="900" fill="var(--map-ground)"/>
+    <path d="M0 830 C300 800 600 860 900 820 S1300 790 1400 810 V900 H0Z" fill="var(--map-water)"/>
+    ${roads.map(d => `<path d="${d}" stroke="var(--map-road)" stroke-width="18" fill="none"/>`).join("")}
+    <circle cx="${ME.x}" cy="${ME.y}" r="${ring}" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-width="3" stroke-dasharray="12 10"/>
+    ${pins}
+    <circle cx="${ME.x}" cy="${ME.y}" r="14" fill="var(--gold)" stroke="var(--surface)" stroke-width="5"/>
+    <text x="${ME.x}" y="${ME.y - 26}" text-anchor="middle" font-size="26" fill="var(--ink)">나</text>
+    <text x="1380" y="880" text-anchor="end" font-size="22" fill="var(--muted)">예시 지도 · 지도 API 연결 전</text>
+  </svg>`;
+}
+
+// ───────── 화면: 홈 ─────────
+function viewHome() {
+  const G = globalStats();
+  const near = R.filter(r => dist(r) <= S.radius).sort((a, b) => G.score(b.id) - G.score(a.id));
+  const top3 = near.slice(0, 3);
+  const slot = timeSlot();
+  const W = WEATHER[S.weather];
+  const situ = R.filter(r => r.tags.includes(S.weather))
+    .sort((a, b) => (b.tags.includes(slot) - a.tags.includes(slot)) || (G.score(b.id) - G.score(a.id)))
+    .slice(0, 3);
+
+  return `
+  <section>
+    <div class="head-row">
+      <div><div class="eyebrow">근처 3대장</div><h2>반경 ${fmtDist(S.radius)} 안에서 비교로 뽑힌 곳</h2></div>
+    </div>
+    <div class="chips" role="group" aria-label="반경">
+      ${[300, 500, 1000].map(m => `<button class="chip" data-radius="${m}" aria-pressed="${S.radius === m}">${fmtDist(m)}</button>`).join("")}
+    </div>
+    <div class="map">${mapSVG(G, top3.map(r => r.id))}</div>
+    <div class="list">
+      ${top3.length ? top3.map((r, i) => row(r, rankBadge(i + 1),
+        `<b class="num">${Math.round(G.score(r.id) * 100)}%</b>비교 승률`)).join("")
+        : `<p class="row sub">이 반경엔 아직 식당이 없어요. 범위를 넓혀 보세요.</p>`}
+    </div>
+  </section>
+
+  <section>
+    <div><div class="eyebrow">상황 맞춤</div><h2>지금은 ${SLOT_LABEL[slot]}, 날씨는 ${W.label}</h2></div>
+    <div class="situ">
+      <div class="situ-line">${W.line}</div>
+      <div class="chips" role="group" aria-label="날씨">
+        ${Object.entries(WEATHER).map(([k, v]) => `<button class="chip" data-weather="${k}" aria-pressed="${S.weather === k}">${v.label}</button>`).join("")}
+      </div>
+      <p class="note">날씨 API를 붙이기 전이라 직접 고를 수 있어요. 시간대는 기기 시계를 따라요.</p>
+    </div>
+    <div class="list">
+      ${situ.map(r => row(r, `<span class="rank">${r.g}</span>`,
+        `<b>${walk(dist(r))}</b>${r.tags.includes(slot) ? SLOT_LABEL[slot] + " 추천" : "걸어서"}`)).join("")}
+    </div>
+  </section>`;
+}
+
+// ───────── 화면: 비교하기 ─────────
+function viewCompare() {
+  if (C) {
+    const target = byId[C.id];
+    const mid = Math.floor((C.lo + C.hi) / 2);
+    const other = byId[S.list[mid]];
+    const card = (r, cls, choice) => `<button class="vs-card ${cls}" data-pick="${choice}">
+        <span class="dish">${r.g}</span><h3>${r.name}</h3><span class="sub">${r.cat}${cls ? " · 새로 추가" : " · 내 " + (S.list.indexOf(r.id) + 1) + "위"}</span></button>`;
+    return `<section>
+      <div class="progress" aria-label="비교 ${C.steps + 1}번째, 최대 ${C.max}번">
+        ${Array.from({ length: C.max }, (_, i) => `<i class="${i <= C.steps ? "on" : ""}"></i>`).join("")}</div>
+      <div class="vs-q">어느 쪽이 더 좋았나요?</div>
+      <div class="vs">${card(target, "target", "new")}${card(other, "", "old")}<span class="vs-badge">VS</span></div>
+      <div class="actions">
+        <button class="btn ghost" data-pick="same">비슷해요</button>
+        <button class="btn link" data-cancel>그만두기</button>
+      </div>
+      <p class="sub" style="text-align:center">별점 대신 내 리스트 속 다른 곳과 맞붙여서 자리를 찾아요.</p>
+    </section>`;
+  }
+
+  const done = lastDone ? `<div class="done-card">
+      <span class="sub">${byId[lastDone.id].name}</span>
+      <span class="done-rank">${lastDone.rank}위</span>
+      <p>내 순위 ${S.list.length}곳 중 ${lastDone.rank}번째 자리에 들어갔어요.</p>
+      <div class="actions"><a class="btn small" href="#mine">내 순위 보기</a></div>
+    </div>` : "";
+
+  const maxSteps = Math.ceil(Math.log2(S.list.length + 1));
+  return `<section>
+    ${done}
+    <div><div class="eyebrow">비교 랭킹</div><h2>다녀온 곳을 내 순위에 넣어 보세요</h2></div>
+    <p class="sub">별점을 매기는 대신 이미 넣은 곳과 둘씩 비교해요. 지금 리스트라면 최대 <b class="num">${maxSteps}</b>번만 고르면 자리가 정해져요.</p>
+    <input class="search" id="search" type="search" placeholder="식당 이름이나 메뉴로 찾기" autocomplete="off">
+    <div class="list" id="pick-list"></div>
+  </section>`;
+}
+function pickListHTML(q) {
+  q = (q || "").trim();
+  const items = R.filter(r => !S.list.includes(r.id) && (!q || r.name.includes(q) || r.cat.includes(q)));
+  if (!items.length) return `<p class="row sub">${q ? "찾는 곳이 없어요. 다른 이름으로 검색해 보세요." : "예시 식당을 모두 순위에 넣었어요!"}</p>`;
+  return items.map(r => `<button class="row" data-start="${r.id}"><span class="rank">${r.g}</span>
+    <span class="row-main"><h3>${r.name}</h3><span class="row-meta">${r.cat} · ${fmtDist(dist(r))}</span></span>
+    <span class="row-side"><b>+ 추가</b></span></button>`).join("");
+}
+function startCompare(id) {
+  lastDone = null;
+  if (!S.list.length) { S.list = [id]; save(); lastDone = { id, rank: 1 }; return; }
+  C = { id, lo: 0, hi: S.list.length, steps: 0, max: Math.ceil(Math.log2(S.list.length + 1)) };
+}
+function pick(choice) {
+  const mid = Math.floor((C.lo + C.hi) / 2);
+  if (choice === "new" || choice === "same") C.hi = mid; else C.lo = mid + 1;
+  C.steps++;
+  if (C.lo >= C.hi) {
+    S.list.splice(C.lo, 0, C.id); save();
+    lastDone = { id: C.id, rank: C.lo + 1 }; C = null;
+  }
+}
+
+// ───────── 화면: 내 순위 ─────────
+function viewMine() {
+  const G = globalStats();
+  const hasSample = S.list.some(id => S.sample.includes(id));
+  return `<section>
+    <div class="head-row">
+      <div><div class="eyebrow">내 순위</div><h2>내가 줄 세운 맛집 ${S.list.length}곳</h2></div>
+    </div>
+    ${hasSample ? `<div class="banner"><span>‘예시’ 표시는 처음 보여드리는 샘플이에요.</span><button class="btn small" data-clear-sample>예시 비우기</button></div>` : ""}
+    <div class="list">
+      ${S.list.length ? S.list.map((id, i) => {
+        const r = byId[id];
+        return row(r, rankBadge(i + 1), `<b class="num">${G.rank[id]}위</b>종합`, S.sample.includes(id) ? `<span class="tag">예시</span>` : "");
+      }).join("") : `<p class="row sub">아직 비어 있어요. 비교하기에서 첫 맛집을 넣어 보세요.</p>`}
+    </div>
+    <a class="btn" href="#compare" style="text-align:center;text-decoration:none">+ 다녀온 곳 추가</a>
+    <p class="note">오른쪽 숫자는 모든 사용자의 비교를 합친 종합 순위예요. 순서를 바꾸려면 식당을 눌러 빼고 다시 비교하세요.</p>
+  </section>`;
+}
+
+// ───────── 화면: 취향 ─────────
+function viewTaste() {
+  const people = SIM.map(u => ({ ...u, ...similarity(S.list, u.list) }))
+    .sort((a, b) => (b.match ?? -1) - (a.match ?? -1) || b.common - a.common);
+  const recScore = {}, recWhy = {};
+  people.filter(p => p.match !== null && p.match >= 0.5).forEach(p => {
+    p.list.forEach((id, i) => {
+      if (S.list.includes(id)) return;
+      const s = p.match * (1 - i / p.list.length);
+      if (s > (recScore[id] || 0)) recWhy[id] = `${p.name}님의 ${i + 1}위`;
+      recScore[id] = (recScore[id] || 0) + s;
+    });
+  });
+  const recs = Object.keys(recScore).sort((a, b) => recScore[b] - recScore[a]).slice(0, 4).map(Number);
+
+  return `<section>
+    <div><div class="eyebrow">닮은 취향</div><h2>내 순위와 순서가 비슷한 사람들</h2></div>
+    <p class="sub">둘 다 가본 곳끼리 누가 더 위에 있는지 비교해, 순서가 같은 비율을 일치도로 보여줘요.</p>
+    <div class="people">
+      ${people.map(p => `<div class="person">
+        <span class="avatar">${p.name[0]}</span>
+        <span style="min-width:0"><h3>${p.name}</h3><span class="row-meta">${p.bio}</span></span>
+        <span class="match">${p.match === null ? `<b>–</b><span>공통 ${p.common}곳</span>` : `<b class="num">${Math.round(p.match * 100)}%</b><span>공통 ${p.common}곳</span>`}</span>
+        <span class="meter"><i style="width:${p.match === null ? 0 : Math.round(p.match * 100)}%"></i></span>
+      </div>`).join("")}
+    </div>
+  </section>
+  <section>
+    <div><div class="eyebrow">발견</div><h2>취향 맞는 사람들이 높게 둔 곳</h2></div>
+    <div class="list">
+      ${recs.length ? recs.map(id => row(byId[id], `<span class="rank">${byId[id].g}</span>`, `<b>${recWhy[id]}</b>추천`)).join("")
+        : `<p class="row sub">공통으로 가본 곳이 2곳 이상인 사람이 생기면 추천이 나타나요.</p>`}
+    </div>
+    <p class="note">예시 사용자 6명의 가상 데이터예요.</p>
+  </section>`;
+}
+
+// ───────── 상세 시트 ─────────
+function openSheet(id) {
+  const r = byId[id], G = globalStats();
+  const mine = S.list.indexOf(id);
+  const fans = SIM.filter(u => u.list[0] === id).map(u => u.name);
+  $("#scrim").innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${r.name}">
+    <div class="sheet-head"><span class="dish">${r.g}</span>
+      <div><h2>${r.name}</h2><p class="sub">${r.cat} · ${fmtDist(dist(r))} · 걸어서 ${walk(dist(r))}</p></div></div>
+    <div class="stats">
+      <div class="stat"><span>종합 순위</span><b class="num">${G.rank[id]}위</b></div>
+      <div class="stat"><span>비교 승률</span><b class="num">${Math.round(G.score(id) * 100)}%</b></div>
+      <div class="stat"><span>비교 횟수</span><b class="num">${G.n[id]}회</b></div>
+    </div>
+    ${fans.length ? `<p class="sub">${fans.join(", ")}님의 1위</p>` : ""}
+    <div class="actions" style="justify-content:stretch">
+      ${mine >= 0
+        ? `<button class="btn ghost" style="flex:1" data-remove="${id}">내 순위에서 빼기 (지금 ${mine + 1}위)</button>`
+        : `<button class="btn" style="flex:1" data-start="${id}">비교해서 내 순위에 넣기</button>`}
+      <button class="btn ghost" data-close>닫기</button>
+    </div>
+  </div>`;
+  $("#scrim").hidden = false;
+}
+function closeSheet() { $("#scrim").hidden = true; $("#scrim").innerHTML = ""; }
+
+// ───────── 라우팅 & 이벤트 ─────────
+const VIEWS = { home: viewHome, compare: viewCompare, mine: viewMine, taste: viewTaste };
+function current() { const h = location.hash.slice(1); return VIEWS[h] ? h : "home"; }
+function render() {
+  const v = current();
+  $("#view").innerHTML = VIEWS[v]();
+  document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  const pl = $("#pick-list"); if (pl) pl.innerHTML = pickListHTML("");
+}
+function go(view) { if (current() === view) render(); else location.hash = view; window.scrollTo(0, 0); }
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-open],[data-radius],[data-weather],[data-start],[data-pick],[data-cancel],[data-remove],[data-close],[data-clear-sample]");
+  if (!t) { if (e.target.id === "scrim") closeSheet(); return; }
+  const d = t.dataset;
+  if (d.radius) { S.radius = +d.radius; save(); render(); }
+  else if (d.weather) { S.weather = d.weather; save(); render(); }
+  else if (d.open) openSheet(+d.open);
+  else if (d.start) { closeSheet(); startCompare(+d.start); go("compare"); }
+  else if (d.pick) { pick(d.pick); render(); }
+  else if ("cancel" in d) { C = null; render(); }
+  else if (d.remove) { S.list = S.list.filter(id => id !== +d.remove); save(); closeSheet(); lastDone = null; render(); }
+  else if ("close" in d) closeSheet();
+  else if ("clearSample" in d) { S.list = S.list.filter(id => !S.sample.includes(id)); S.sample = []; save(); render(); }
+});
+document.addEventListener("input", e => { if (e.target.id === "search") $("#pick-list").innerHTML = pickListHTML(e.target.value); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+window.addEventListener("hashchange", () => { closeSheet(); render(); });
+render();
+</script>
