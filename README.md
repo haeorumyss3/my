@@ -35,9 +35,9 @@
 로그인은 이메일 로그인 링크(비밀번호 없음) 방식입니다.
 
 ### 4. 인터넷에 올리기 (GitHub Pages)
-1. 이 코드를 `main` 브랜치에 합치기
+1. 지금 기본 브랜치(`ccr-e6a5ccfe-47lay4`)나 `main`에 push하면 배포 대상이 됩니다
 2. 저장소 **Settings → Pages → Source**를 **GitHub Actions**로 바꾸기
-3. `main`에 push하면 `.github/workflows/pages.yml`이 자동으로 배포합니다 (주소: `https://아이디.github.io/my/`)
+3. push하거나 Actions 탭에서 "Run workflow"를 누르면 `.github/workflows/pages.yml`이 자동으로 배포합니다 (주소: `https://haeorumyss3.github.io/my/`)
    - 비공개 저장소의 Pages는 유료 플랜에서만 됩니다. 이때는 Netlify나 Vercel에 폴더를 올려도 됩니다.
 4. 배포된 주소를 카카오 플랫폼 도메인과 Supabase Redirect URL에 등록
 

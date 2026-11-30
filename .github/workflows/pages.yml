@@ -1,9 +1,9 @@
-# main 브랜치에 push 하면 GitHub Pages 에 배포합니다.
+# main 또는 현재 기본 브랜치에 push 하면 GitHub Pages 에 배포합니다.
 # 저장소 Settings → Pages → Source 를 "GitHub Actions" 로 바꿔야 동작합니다.
 name: Deploy to GitHub Pages
 on:
   push:
-    branches: [main]
+    branches: [main, ccr-e6a5ccfe-47lay4]
   workflow_dispatch:
 permissions:
   contents: read
