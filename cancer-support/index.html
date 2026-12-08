@@ -93,16 +93,16 @@ a{color:var(--acc)}
 <option value="cha">차상위 본인부담경감 대상자</option>
 </select></fieldset>
 <div class="row2">
-<div><label class="t" for="hh">가구원 수</label><select id="hh"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></div>
+<div><label class="t" for="hh">가구원 수(환자 포함)</label><select id="hh"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></div>
 <div><label class="t" for="inc">가구 월 소득(세전)</label><div class="unit"><input type="number" id="inc" min="0" value="450" inputmode="numeric"><span>만원</span></div></div>
 </div>
 <div><label class="t" for="prop">가구 재산 과세표준 합계</label><div class="unit"><input type="number" id="prop" min="0" value="20000" inputmode="numeric"><span>만원</span></div>
 <p class="hint" style="margin:4px 0 0">주택 공시가격의 약 60% 수준. 모르면 대략 입력하세요(2억 = 20000).</p></div>
 <div class="row2">
-<div><label class="t" for="gup">올해 급여 본인부담금</label><div class="unit"><input type="number" id="gup" min="0" value="300" inputmode="numeric"><span>만원</span></div></div>
-<div><label class="t" for="bi">올해 비급여 본인부담금</label><div class="unit"><input type="number" id="bi" min="0" value="500" inputmode="numeric"><span>만원</span></div></div>
+<div><label class="t" for="gup">환자의 올해 급여 본인부담금</label><div class="unit"><input type="number" id="gup" min="0" value="300" inputmode="numeric"><span>만원</span></div></div>
+<div><label class="t" for="bi">환자의 올해 비급여 본인부담금</label><div class="unit"><input type="number" id="bi" min="0" value="500" inputmode="numeric"><span>만원</span></div></div>
 </div>
-<p class="hint" style="margin:0">영수증의 ‘본인부담금’(급여)과 ‘비급여’ 칸 합계. 예상 금액도 괜찮습니다. 입력 내용은 이 브라우저에만 저장됩니다.</p>
+<p class="hint" style="margin:0">환자 한 사람의 영수증 ‘본인부담금’(급여)과 ‘비급여’ 칸 합계. 다른 가족의 의료비는 넣지 마세요. 예상 금액도 괜찮습니다. 입력 내용은 이 브라우저에만 저장됩니다.</p>
 <button type="reset" id="rst">처음부터 다시</button>
 </form>
 
