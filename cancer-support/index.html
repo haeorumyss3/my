@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>암환자 의료비 지원 자가진단</title>
+<meta name="claude:search" content="국가 암환자 의료비 지원제도 4가지(산정특례, 암환자 의료비 지원사업, 재난적의료비 지원, 본인부담상한제)의 기준을 정리하고, 나이·보험 자격·소득·의료비를 입력하면 각 제도에 해당하는지 바로 판정해 주는 자가진단 도구. 왼쪽 입력 양식과 오른쪽 결과 카드, 아래 기준표로 구성된 차분한 흰 바탕의 한국어 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 정확한 안내 — 병원 원무과의 친절한 상담 창구
+   IDEA: 보건소 신청 안내문 + 체크리스트 판정표
+   PICTURE: 입력 즉시 바뀌는 4장의 판정 카드(해당/확인 필요/비해당)
+   COLOUR and TYPE: 흰 바탕, 짙은 남색 잉크, 산호색 강조 하나 / IBM Plex Sans KR
+   LAYOUT: 상단 제목 → 좌 입력 · 우 판정 → 기준표 → 신청처와 주의 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121722);--panel:light-dark(#f5f3ef,#1a2130);--ink:light-dark(#1b2232,#e9ecf2);
+--mute:light-dark(#5b6476,#9aa3b5);--line:light-dark(#e2ddd5,#2b3446);--acc:light-dark(#d9482f,#ff7a5c);
+--ok:light-dark(#1f6f4a,#5fd39b);--okbg:light-dark(#e6f3ec,#173328);--warn:light-dark(#8a5a00,#f2c35b);--warnbg:light-dark(#fbf1dc,#3a2f14);
+--no:light-dark(#6b7280,#9aa3b5);--nobg:light-dark(#f0f0f2,#222a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.12;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.25;margin:0 0 14px}
+h3{font-size:18px;margin:0}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+header.band{border-bottom:1px solid var(--line);padding-bottom:24px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+form{background:var(--panel);border-radius:16px;padding:22px;display:grid;gap:16px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+legend,label.t{font-weight:500;font-size:15px;margin-bottom:6px;padding:0}
+.hint{font-size:13px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,.seg label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-size:15px}
+.seg input{width:auto;min-height:0;accent-color:var(--acc)}
+.seg label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.unit{position:relative}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:14px;pointer-events:none}
+.unit input{padding-right:48px;text-align:right}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer}
+.res{display:grid;gap:14px}
+.sum{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;padding:4px 2px 6px}
+.sum b{font-size:clamp(34px,5vw,52px);line-height:1;color:var(--acc)}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;gap:8px;transition:border-color .25s}
+.card.ok{border-color:var(--ok)}.card.warn{border-color:var(--warn)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.badge{font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.ok .badge{background:var(--okbg);color:var(--ok)}.warn .badge{background:var(--warnbg);color:var(--warn)}.no .badge{background:var(--nobg);color:var(--no)}
+.amt{font-size:22px;font-weight:700;white-space:nowrap}
+.card ul{margin:0;padding-left:1.1em;color:var(--ink)}.card li{margin:2px 0}
+.where{font-size:14px;color:var(--mute)}
+.ref{background:var(--panel)}
+table{border-collapse:collapse;width:100%;background:var(--bg);border-radius:12px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td:first-child{font-weight:700;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+.scroll{overflow-x:auto}
+a{color:var(--acc)}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<h1>암 진단을 받았다면, 받을 수 있는 의료비 지원 4가지</h1>
+<p class="lead">산정특례 · 암환자 의료비 지원사업 · 재난적의료비 · 본인부담상한제. 아래 항목을 채우면 각각 해당되는지 바로 알려드립니다. 2026년 기준이며, 최종 판정은 신청 기관이 합니다.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<form id="f" autocomplete="off">
+<fieldset><legend>암 진단 상태</legend>
+<div class="seg"><label><input type="radio" name="dx" value="yes" checked>확진 받음</label><label><input type="radio" name="dx" value="no">검사 중·의심</label></div></fieldset>
+<div class="row2">
+<div><label class="t" for="dxDate">확진일</label><input type="date" id="dxDate"></div>
+<div><label class="t" for="age">환자 나이(만)</label><div class="unit"><input type="number" id="age" min="0" max="120" value="55" inputmode="numeric"><span>세</span></div></div>
+</div>
+<fieldset><legend>암 종류</legend>
+<div class="seg"><label><input type="radio" name="ct" value="leuk">백혈병</label><label><input type="radio" name="ct" value="lung">폐암</label><label><input type="radio" name="ct" value="other" checked>그 외 암</label></div>
+<div class="seg"><label><input type="checkbox" id="hsct">조혈모세포이식 받음/예정</label></div></fieldset>
+<fieldset><legend>건강보험 자격</legend>
+<select id="ins">
+<option value="work">건강보험 직장가입자(또는 그 피부양자)</option>
+<option value="local">건강보험 지역가입자(또는 그 세대원)</option>
+<option value="med1">의료급여 1종 수급자</option>
+<option value="med2">의료급여 2종 수급자</option>
+<option value="cha">차상위 본인부담경감 대상자</option>
+</select></fieldset>
+<div class="row2">
+<div><label class="t" for="hh">가구원 수</label><select id="hh"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></div>
+<div><label class="t" for="inc">가구 월 소득(세전)</label><div class="unit"><input type="number" id="inc" min="0" value="450" inputmode="numeric"><span>만원</span></div></div>
+</div>
+<div><label class="t" for="prop">가구 재산 과세표준 합계</label><div class="unit"><input type="number" id="prop" min="0" value="20000" inputmode="numeric"><span>만원</span></div>
+<p class="hint" style="margin:4px 0 0">주택 공시가격의 약 60% 수준. 모르면 대략 입력하세요(2억 = 20000).</p></div>
+<div class="row2">
+<div><label class="t" for="gup">올해 급여 본인부담금</label><div class="unit"><input type="number" id="gup" min="0" value="300" inputmode="numeric"><span>만원</span></div></div>
+<div><label class="t" for="bi">올해 비급여 본인부담금</label><div class="unit"><input type="number" id="bi" min="0" value="500" inputmode="numeric"><span>만원</span></div></div>
+</div>
+<p class="hint" style="margin:0">영수증의 ‘본인부담금’(급여)과 ‘비급여’ 칸 합계. 예상 금액도 괜찮습니다. 입력 내용은 이 브라우저에만 저장됩니다.</p>
+<button type="reset" id="rst">처음부터 다시</button>
+</form>
+
+<section class="res" aria-live="polite">
+<div class="sum"><b id="cnt">0</b><span id="sumTxt">개 제도에 해당될 가능성이 있습니다</span></div>
+<div id="cards" class="res"></div>
+</section>
+</div></main>
+
+<section class="band ref"><div class="wrap">
+<h2>제도별 기준 한눈에 보기 (2026년)</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>제도</th><th>누가</th><th>무엇을</th><th>어디서 신청</th></tr></thead>
+<tbody>
+<tr><td>산정특례</td><td>암 확진을 받은 건강보험 가입자·피부양자(의료급여 수급자 포함)</td><td>암 관련 진료의 급여 본인부담을 5%로 낮춤, 등록일부터 5년. 5년 후에도 잔존암·전이·재발로 치료 중이면 재등록</td><td>진단 병원에서 등록 신청(확진일부터 30일 이내 신청하면 확진일로 소급)</td></tr>
+<tr><td>암환자 의료비 지원사업</td><td><b>소아(만 18세 미만)</b>: 의료급여·차상위는 당연 선정, 건강보험은 가구 소득 기준중위소득 120% 이하이고 재산 기준(최고재산액의 300%) 이하<br><b>성인</b>: 의료급여 수급자·차상위 본인부담경감 대상자</td><td>소아: 연간 백혈병 최대 3,000만원, 그 외 2,000만원(조혈모세포이식 시 3,000만원)<br>성인: 연간 최대 300만원(급여·비급여 구분 없음), 최대 3년 연속</td><td>주소지 보건소</td></tr>
+<tr><td>재난적의료비</td><td>소득 기준중위소득 100% 이하(100~200%는 개별심사), 재산 과세표준 7억원 이하, 소득 대비 의료비가 과도한 가구. 암은 입원·외래 모두 대상</td><td>본인부담 의료비의 50~80%, 연간 최대 5,000만원</td><td>국민건강보험공단 지사, 퇴원·진료일 다음 날부터 180일 이내</td></tr>
+<tr><td>본인부담상한제</td><td>건강보험 가입자 전체(소득 무관)</td><td>1년간 낸 급여 본인부담금이 소득분위별 상한(90만~843만원, 요양병원 120일 초과 입원은 143만~1,096만원)을 넘으면 초과분 환급. 비급여·선별급여·2·3인실 상급병실료 등은 제외</td><td>국민건강보험공단 — 다음 해 8월 말쯤 안내문 발송 후 신청</td></tr>
+</tbody></table></div>
+<div class="links">
+<a href="https://www.nhis.or.kr">국민건강보험공단 nhis.or.kr · 1577-1000</a>
+<a href="https://www.bokjiro.go.kr">복지로 bokjiro.go.kr · 129</a>
+<a href="https://www.cancer.go.kr">국가암정보센터 cancer.go.kr · 1577-8899</a>
+</div>
+<p class="note">이 도구는 공개된 2026년 기준을 단순화한 참고용입니다. 소득·재산은 신청 기관이 공적 자료(건강보험료, 공시가격 등)로 다시 계산하며, 재난적의료비 의료비 기준선과 지원율, 소아암 재산 기준액은 연도·지자체별로 조금씩 다를 수 있습니다. 지자체에 따라 자체 암환자 지원이 추가로 있으니 보건소에 함께 물어보세요. 산정특례와 본인부담상한제는 함께 받을 수 있고, 재난적의료비는 다른 지원으로 받은 금액을 뺀 나머지에 적용됩니다.</p>
+</div></section>
+
+<script>
+{
+const MED=[2564238,4199292,5359036,6494738,7556719,8555952,9515150];
+const $=id=>document.getElementById(id);
+const f=$('f');
+const won=m=>{m=Math.max(0,Math.round(m));return m>=10000?(Math.floor(m/10000)+'억'+(m%10000?' '+(m%10000).toLocaleString()+'만':'')+'원'):m.toLocaleString()+'만원'};
+const KEY='cancer-support-v1';
+
+function val(){
+  const g=n=>f.querySelector(`[name=${n}]:checked`)?.value;
+  return{dx:g('dx'),ct:g('ct'),dxDate:$('dxDate').value,age:+$('age').value||0,hsct:$('hsct').checked,ins:$('ins').value,
+    hh:+$('hh').value,inc:+$('inc').value||0,prop:+$('prop').value||0,gup:+$('gup').value||0,bi:+$('bi').value||0};
+}
+
+function daysSince(d){if(!d)return null;const [y,m,dd]=d.split('-').map(Number);const t=new Date(y,m-1,dd);const n=new Date();n.setHours(0,0,0,0);return Math.round((n-t)/864e5)}
+
+function judge(v){
+  const out=[];
+  const med=v.ins==='med1'||v.ins==='med2', cha=v.ins==='cha', nhi=v.ins==='work'||v.ins==='local';
+  const median=MED[v.hh-1], ratio=v.inc*10000/median, pct=Math.round(ratio*100);
+  const child=v.age<18;
+
+  // 1. 산정특례
+  {
+    const c={name:'산정특례',sub:'급여 본인부담 5%로 경감',where:'진단 병원 원무과에서 등록 신청'};
+    if(v.dx!=='yes'){c.s='warn';c.b='확진 후 해당';c.r=['산정특례는 조직검사 등으로 암이 확진되어야 등록할 수 있습니다.','확진되면 30일 이내에 등록 신청하세요.'];}
+    else{
+      c.s='ok';c.b='해당';
+      c.r=['암 확진자는 소득과 관계없이 모두 대상입니다.','등록일부터 5년간 암 관련 급여 진료비의 본인부담이 5%입니다.'];
+      const ds=daysSince(v.dxDate);
+      if(ds!=null&&ds>=0){
+        if(ds<=30)c.r.push(`확진 후 ${ds}일 — 지금 신청하면 확진일부터 소급 적용됩니다.`);
+        else if(ds<365*5)c.r.push(`확진 후 ${ds}일 지남 — 아직 등록 전이라면 신청일부터 적용되니 바로 신청하세요.`);
+        else{c.s='warn';c.b='재등록 확인';c.r.push('확진 후 5년이 지났습니다. 잔존암·전이·재발로 치료 중이면 재등록할 수 있습니다.');}
+      }
+      c.amt='본인부담 5% · 5년';
+      if(med)c.r.push('의료급여 수급자도 등록하면 본인부담이 더 줄어듭니다(2종 경감).');
+    }
+    out.push(c);
+  }
+
+  // 2. 암환자 의료비 지원사업
+  {
+    const c={name:'암환자 의료비 지원사업',sub:'국가 암관리사업 (보건소)',where:'주소지 보건소 · 필요 서류: 진단서, 진료비 영수증, 소득 증빙 등'};
+    if(v.dx!=='yes'){c.s='warn';c.b='확진 후 판정';c.r=['암 확진을 받은 뒤 신청할 수 있습니다.'];}
+    else if(child){
+      const cap=(v.ct==='leuk'||v.hsct)?3000:2000;
+      c.amt=`연 최대 ${won(cap)}`;
+      if(med||cha){c.s='ok';c.b='해당(당연 선정)';c.r=['만 18세 미만이고 의료급여·차상위 대상이라 소득·재산 심사 없이 선정됩니다.'];}
+      else if(ratio<=1.2){c.s='ok';c.b='해당 가능성 높음';c.r=[`가구 소득이 기준중위소득의 ${pct}%로 120% 이하 기준을 충족합니다.`,'재산(일반재산 최고재산액의 300% 이하)은 보건소에서 확인합니다.'];}
+      else{c.s='no';c.b='비해당';c.amt='';c.r=[`가구 소득이 기준중위소득의 ${pct}%로 120%를 넘습니다.`,'소득이 줄었거나 건강보험료 산정 소득과 차이가 있으면 보건소에 문의하세요.'];}
+      if(c.s!=='no')c.r.push(v.ct==='leuk'?'백혈병: 연간 최대 3,000만원':v.hsct?'조혈모세포이식: 연간 최대 3,000만원':'백혈병 외 암: 연간 최대 2,000만원');
+    }else{
+      if(med||cha){c.s='ok';c.b='해당';c.amt='연 최대 300만원';c.r=['성인 중 의료급여 수급자·차상위 본인부담경감 대상자는 지원 대상입니다.','급여·비급여 본인부담 구분 없이 연간 300만원까지, 최대 3년 연속 지원됩니다.'];}
+      else{c.s=v.ct==='lung'?'warn':'no';c.b=v.ct==='lung'?'보건소 확인':'비해당';
+        c.r=['성인 건강보험 가입자는 국가 사업 대상이 아닙니다(의료급여·차상위만 대상).'];
+        if(v.ct==='lung')c.r.push('과거 건강보험 가입 폐암 환자 지원(2021년 6월까지 진단, 보험료 기준)이 있었으니 해당 시기 진단자는 보건소에 확인하세요.');
+        c.r.push('시·군·구 자체 암환자 지원이 있는 곳도 있으니 보건소에 함께 물어보세요.');}
+    }
+    out.push(c);
+  }
+
+  // 3. 재난적의료비
+  {
+    const c={name:'재난적의료비 지원',sub:'과도한 의료비 부담 가구 지원',where:'국민건강보험공단 지사 · 퇴원(진료)일 다음 날부터 180일 이내'};
+    const total=v.gup+v.bi, annual=v.inc*12;
+    let rate=0,line=0,tier='',indiv=false;
+    if(med||cha){rate=.8;line=80;tier='기초·차상위';}
+    else if(ratio<=.5){rate=.7;line=160;tier='중위소득 50% 이하';}
+    else if(ratio<=1){rate=.6;line=annual*.15;tier='중위소득 50~100%';}
+    else if(ratio<=2){rate=.5;line=annual*.2;tier='중위소득 100~200%';indiv=true;}
+    if(v.prop>70000){c.s='no';c.b='비해당';c.r=['재산 과세표준 합계가 7억원을 넘어 대상이 아닙니다.'];}
+    else if(!rate){c.s='no';c.b='비해당';c.r=[`가구 소득이 기준중위소득의 ${pct}%로 200%를 넘습니다.`];}
+    else if(total<line){c.s='warn';c.b='의료비 기준 미달';c.r=[`소득 구간: ${tier}(중위소득의 ${med||cha?'-':pct+'%'}).`,`본인부담 의료비가 약 ${won(line)}을 넘어야 합니다. 지금 입력: ${won(total)}.`,'치료가 이어져 의료비가 쌓이면 다시 확인하세요.'];}
+    else{
+      c.s=indiv?'warn':'ok';c.b=indiv?'개별심사 대상':'해당 가능성 높음';
+      const est=Math.min(total*rate,5000);
+      c.amt=`약 ${won(est)}`;
+      c.r=[`소득 구간: ${tier}${med||cha?'':' (중위소득의 '+pct+'%)'} → 지원율 ${rate*100}%.`,`본인부담 의료비 ${won(total)}이 기준선(약 ${won(line)})을 넘습니다.`,'산정특례·상한제 환급 등 다른 지원으로 받은 금액은 빼고 계산되어 실제 금액은 더 적을 수 있습니다.'];
+      if(indiv)c.r.push('중위소득 100~200%는 개별심사로 결정됩니다.');
+    }
+    out.push(c);
+  }
+
+  // 4. 본인부담상한제
+  {
+    const c={name:'본인부담상한제',sub:'연간 급여 본인부담 상한 초과분 환급',where:'국민건강보험공단 — 다음 해 안내문을 받은 뒤 신청(또는 지급계좌 사전 등록)'};
+    if(med){c.s='warn';c.b='의료급여 별도 제도';c.r=['의료급여 수급자는 건강보험 상한제 대신 의료급여 본인부담상한·보상금 제도가 적용됩니다.','주민센터 또는 시·군·구 의료급여 담당에 문의하세요.'];}
+    else{
+      const lo=90,hi=843;
+      if(v.gup>lo){c.s='ok';c.b='해당 가능성 있음';
+        const refLo=Math.max(0,v.gup-hi),refHi=v.gup-lo;
+        c.amt=refLo>0?`${won(refLo)}~${won(refHi)}`:`최대 ${won(refHi)}`;
+        c.r=['소득과 관계없이 모든 건강보험 가입자가 대상입니다.',`올해 급여 본인부담 ${won(v.gup)} 중 내 소득분위 상한(90만~843만원)을 넘는 부분이 환급됩니다.`,'소득이 낮을수록(1분위 90만원) 많이 돌려받습니다. 비급여는 포함되지 않습니다.'];
+        if(cha)c.r.push('차상위 대상자는 1분위 상한이 적용되는 경우가 많습니다.');}
+      else{c.s='warn';c.b='아직 상한 미만';c.r=['가입자 모두 대상이지만, 올해 급여 본인부담이 가장 낮은 상한(90만원)에 못 미칩니다.','산정특례(5%)가 적용되면 상한까지 가지 않을 수도 있습니다. 연말에 합계를 확인하세요.'];}
+    }
+    out.push(c);
+  }
+  return out;
+}
+
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+function render(){
+  const v=val();
+  const r=judge(v);
+  const n=r.filter(c=>c.s==='ok').length, w=r.filter(c=>c.s==='warn').length;
+  $('cnt').textContent=n;
+  $('sumTxt').textContent=`개 제도에 해당될 가능성이 높습니다${w?` · ${w}개는 확인이 필요합니다`:''}`;
+  $('cards').innerHTML=r.map(c=>`<article class="card ${c.s}">
+    <div class="top"><div><h3>${esc(c.name)}</h3><div class="hint">${esc(c.sub)}</div></div><span class="badge">${esc(c.b)}</span></div>
+    ${c.amt?`<div class="amt">${esc(c.amt)}</div>`:''}
+    <ul>${c.r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="where">신청: ${esc(c.where)}</div></article>`).join('');
+  try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}
+}
+
+function load(){
+  try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(!v)return;
+    for(const k of['dx','ct']){const el=f.querySelector(`[name=${k}][value="${v[k]}"]`);if(el)el.checked=true}
+    for(const k of['dxDate','age','ins','hh','inc','prop','gup','bi'])if(v[k]!=null&&$(k))$(k).value=v[k];
+    $('hsct').checked=!!v.hsct;
+  }catch(e){}
+}
+
+f.addEventListener('input',render);
+f.addEventListener('change',render);
+f.addEventListener('submit',e=>e.preventDefault());
+f.addEventListener('reset',()=>{try{localStorage.removeItem(KEY)}catch(e){}setTimeout(render,0)});
+load();render();
+}
+</script>
+</body>
+</html>
